@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0D0B12">
+<title>Aurelia Dine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="games.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 8h10a5 5 0 0 1 4.8 6.400l-.6 2.200a2.500 2.500 0 0 1-4.200 1.100L15 16H9l-2 1.700a2.500 2.500 0 0 1-4.200-1.100l-.6-2.200A5 5 0 0 1 7 8zM8 10.500v4M6 12.500h4M16 11.500h.01M18 13.500h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 11V8M10 8h4"/></symbol>
+  <symbol id="i-bill" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 2-4 5-4 9h4"/></symbol>
+  <symbol id="i-hub" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.700 5.600 6.100.8-4.500 4.200 1.100 6.100L12 16.800l-5.400 2.900 1.100-6.100L3.200 9.400l6.100-.8z"/></symbol>
+  <symbol id="i-seat" viewBox="0 0 24 24"><path d="M7 3v9h10V3M5 12h14v3H5zM7 15v6M17 15v6"/></symbol>
+</svg>
+
+<div class="bg" aria-hidden="true"><div class="bg-motifs"></div><div class="bg-vignette"></div></div>
+
+<header class="topbar">
+  <div class="brand">
+    <p class="brand-title">AURELIA DINE</p>
+    <p class="restaurant-name" data-restaurant-name>The Saffron Court</p>
+  </div>
+  <div class="top-right">
+    <fieldset class="view-switch">
+      <legend class="sr">Choose view</legend>
+      <label><input type="radio" name="view" id="view-guest" checked><span>Guest View</span></label>
+      <label><input type="radio" name="view" id="view-manager"><span>Manager Studio</span></label>
+    </fieldset>
+  </div>
+</header>
+
+<!-- ================= GUEST VIEW ================= -->
+<main id="guestView">
+
+  <!-- PAGE 1 : SEAT -->
+  <section class="page page-1" aria-label="Choose your table">
+    <p class="helper">Step 1: Tap your table number below</p>
+    <h1 class="heading">TAP YOUR TABLE</h1>
+    <div class="table-grid" id="tableGrid">
+      <label class="table-tile"><input type="radio" name="table" id="t1" value="1"><b>1</b><span>2 seats</span></label>
+      <label class="table-tile"><input type="radio" name="table" id="t2" value="2"><b>2</b><span>2 seats</span></label>
+      <label class="table-tile"><input type="radio" name="table" id="t3" value="3"><b>3</b><span>4 seats</span></label>
+      <label class="table-tile"><input type="radio" name="table" id="t4" value="4"><b>4</b><span>4 seats</span></label>
+      <label class="table-tile"><input type="radio" name="table" id="t5" value="5"><b>5</b><span>4 seats</span></label>
+      <label class="table-tile"><input type="radio" name="table" id="t6" value="6"><b>6</b><span>4 seats</span></label>
+      <label class="table-tile"><input type="radio" name="table" id="t7" value="7"><b>7</b><span>6 seats</span></label>
+      <label class="table-tile"><input type="radio" name="table" id="t8" value="8"><b>8</b><span>6 seats</span></label>
+      <label class="table-tile"><input type="radio" name="table" id="t9" value="9"><b>9</b><span>2 seats</span></label>
+      <label class="table-tile"><input type="radio" name="table" id="t10" value="10"><b>10</b><span>4 seats</span></label>
+      <label class="table-tile"><input type="radio" name="table" id="t11" value="11"><b>11</b><span>8 seats</span></label>
+      <label class="table-tile"><input type="radio" name="table" id="t12" value="12"><b>12</b><span>8 seats</span></label>
+    </div>
+    <label for="page-2" class="btn btn-gold btn-block continue">See the Menu</label>
+  </section>
+
+  <!-- PAGE 2 : MENU -->
+  <section class="page page-2" aria-label="Menu">
+    <p class="helper">Choose Half or Full, tap + to add, then tap Order.</p>
+    <h1 class="heading">MENU</h1>
+
+    <section class="special shimmer" id="todaySpecial">
+      <h2 class="heading-sm">TODAY'S SPECIAL</h2>
+      <article class="dish" data-id="biryani" data-veg="true" data-best="true" data-spicy="false" data-under="false">
+        <header class="dish-head"><i class="diet veg" role="img" aria-label="Vegetarian"></i><h3>Shahi Subz Dum Biryani</h3></header>
+        <p class="desc">Saffron basmati slow-cooked with garden vegetables in a sealed pot.</p>
+        <p class="meta">Basmati, saffron, paneer, mint, fried onion · Ready in 25 min</p>
+        <div class="plates">
+          <label class="plate"><input type="radio" name="size-biryani" value="half" checked><i class="plate-art half"></i><span>Half Plate (½)</span><b>₹240</b></label>
+          <label class="plate"><input type="radio" name="size-biryani" value="full"><i class="plate-art full"></i><span>Full Plate (1)</span><b>₹420</b></label>
+        </div>
+        <div class="dish-foot">
+          <label class="addon"><input type="checkbox" value="raita" data-price="60">Add Raita +₹60</label>
+          <div class="stepper"><button type="button" data-step="-1" aria-label="Remove one biryani">−</button><output>0</output><button type="button" data-step="1" aria-label="Add one biryani">+</button></div>
+        </div>
+      </article>
+    </section>
+
+    <label class="search"><span class="sr">Search dishes</span><input type="search" id="dishSearch" placeholder="Search for a dish"></label>
+
+    <div class="pills" aria-label="Filters">
+      <label class="pill"><input type="checkbox" id="f-veg">Pure Veg</label>
+      <label class="pill"><input type="checkbox" id="f-best">Bestsellers</label>
+      <label class="pill"><input type="checkbox" id="f-spicy">Spicy</label>
+      <label class="pill"><input type="checkbox" id="f-under">Under ₹200</label>
+    </div>
+
+    <div class="dish-list" id="dishList">
+      <article class="card dish" data-id="paneer" data-veg="true" data-best="true" data-spicy="false" data-under="false">
+        <header class="dish-head"><i class="diet veg" role="img" aria-label="Vegetarian"></i><h3>Paneer Tikka</h3><span class="tag">Bestseller</span></header>
+        <p class="desc">Charred cottage cheese with mint chutney.</p>
+        <p class="meta">Paneer, curd, peppers, spices · Ready in 15 min</p>
+        <div class="plates">
+          <label class="plate"><input type="radio" name="size-paneer" value="half" checked><i class="plate-art half"></i><span>Half Plate (½)</span><b>₹220</b></label>
+          <label class="plate"><input type="radio" name="size-paneer" value="full"><i class="plate-art full"></i><span>Full Plate (1)</span><b>₹380</b></label>
+        </div>
+        <div class="dish-foot">
+          <label class="addon"><input type="checkbox" value="chutney" data-price="30">Extra Chutney +₹30</label>
+          <div class="stepper"><button type="button" data-step="-1" aria-label="Remove one Paneer Tikka">−</button><output>1</output><button type="button" data-step="1" aria-label="Add one Paneer Tikka">+</button></div>
+        </div>
+      </article>
+
+      <article class="card dish" data-id="butterchicken" data-veg="false" data-best="true" data-spicy="false" data-under="false">
+        <header class="dish-head"><i class="diet nonveg" role="img" aria-label="Non-vegetarian"></i><h3>Butter Chicken</h3><span class="tag">Bestseller</span></header>
+        <p class="desc">Tandoori chicken in a silky tomato and butter gravy.</p>
+        <p class="meta">Chicken, tomato, butter, cream · Ready in 20 min</p>
+        <div class="plates">
+          <label class="plate"><input type="radio" name="size-butterchicken" value="half" checked><i class="plate-art half"></i><span>Half Plate (½)</span><b>₹280</b></label>
+          <label class="plate"><input type="radio" name="size-butterchicken" value="full"><i class="plate-art full"></i><span>Full Plate (1)</span><b>₹480</b></label>
+        </div>
+        <div class="dish-foot">
+          <label class="addon"><input type="checkbox" value="butter" data-price="40">Extra Butter +₹40</label>
+          <div class="stepper"><button type="button" data-step="-1" aria-label="Remove one Butter Chicken">−</button><output>1</output><button type="button" data-step="1" aria-label="Add one Butter Chicken">+</button></div>
+        </div>
+      </article>
+
+      <article class="card dish" data-id="chicken65" data-veg="false" data-best="false" data-spicy="true" data-under="false">
+        <header class="dish-head"><i class="diet nonveg" role="img" aria-label="Non-vegetarian"></i><h3>Chicken 65</h3><span class="tag spicy">Spicy</span></header>
+        <p class="desc">Crisp fried chicken tossed with curry leaves and chilli.</p>
+        <p class="meta">Chicken, red chilli, curry leaf, curd · Ready in 18 min</p>
+        <div class="plates">
+          <label class="plate"><input type="radio" name="size-chicken65" value="half" checked><i class="plate-art half"></i><span>Half Plate (½)</span><b>₹210</b></label>
+          <label class="plate"><input type="radio" name="size-chicken65" value="full"><i class="plate-art full"></i><span>Full Plate (1)</span><b>₹360</b></label>
+        </div>
+        <div class="dish-foot">
+          <label class="addon"><input type="checkbox" value="onion" data-price="20">Onion Salad +₹20</label>
+          <div class="stepper"><button type="button" data-step="-1" aria-label="Remove one Chicken 65">−</button><output>0</output><button type="button" data-step="1" aria-label="Add one Chicken 65">+</button></div>
+        </div>
+      </article>
+
+      <article class="card dish" data-id="dal" data-veg="true" data-best="false" data-spicy="false" data-under="true">
+        <header class="dish-head"><i class="diet veg" role="img" aria-label="Vegetarian"></i><h3>Dal Makhani</h3></header>
+        <p class="desc">Black lentils simmered overnight until rich and creamy.</p>
+        <p class="meta">Black lentil, kidney bean, butter, cream · Ready in 12 min</p>
+        <div class="plates">
+          <label class="plate"><input type="radio" name="size-dal" value="half" checked><i class="plate-art half"></i><span>Half Plate (½)</span><b>₹180</b></label>
+          <label class="plate"><input type="radio" name="size-dal" value="full"><i class="plate-art full"></i><span>Full Plate (1)</span><b>₹310</b></label>
+        </div>
+        <div class="dish-foot">
+          <label class="addon"><input type="checkbox" value="cream" data-price="30">Extra Cream +₹30</label>
+          <div class="stepper"><button type="button" data-step="-1" aria-label="Remove one Dal Makhani">−</button><output>0</output><button type="button" data-step="1" aria-label="Add one Dal Makhani">+</button></div>
+        </div>
+      </article>
+
+      <article class="card dish sold-out" data-id="jamun" data-veg="true" data-best="false" data-spicy="false" data-under="true">
+        <header class="dish-head"><i class="diet veg" role="img" aria-label="Vegetarian"></i><h3>Gulab Jamun</h3><span class="tag out">Out of Stock</span></header>
+        <p class="desc">Warm milk dumplings in cardamom syrup.</p>
+        <p class="meta">Khoya, sugar, cardamom · Ready in 5 min</p>
+        <div class="plates">
+          <label class="plate"><input type="radio" name="size-jamun" value="half" checked disabled><i class="plate-art half"></i><span>Half Plate (½)</span><b>₹90</b></label>
+          <label class="plate"><input type="radio" name="size-jamun" value="full" disabled><i class="plate-art full"></i><span>Full Plate (1)</span><b>₹160</b></label>
+        </div>
+        <div class="dish-foot">
+          <span class="meta">Please choose another dessert.</span>
+          <div class="stepper"><button type="button" disabled aria-label="Remove one">−</button><output>0</output><button type="button" disabled aria-label="Add one">+</button></div>
+        </div>
+      </article>
+    </div>
+
+    <div class="card">
+      <label class="field" for="promo">Promo Code</label>
+      <div class="row"><input id="promo" type="text" placeholder="Enter code" autocomplete="off"><button type="button" class="btn btn-line" id="applyPromo">Apply</button></div>
+      <p class="meta" id="promoMsg" role="status"></p>
+      <label class="field" for="note">Note for the Chef</label>
+      <textarea id="note" rows="2" maxlength="140" placeholder="Example: less spicy, no onion"></textarea>
+    </div>
+
+    <div class="order-bar">
+      <p><span class="badge" id="cartCount">2</span> items <b id="cartTotal">₹500</b></p>
+      <label for="page-3" class="btn btn-gold shimmer" id="placeOrder">Order</label>
+    </div>
+  </section>
+
+  <!-- PAGE 3 : DINING HUB -->
+  <section class="page page-3" aria-label="My table">
+    <p class="helper">Tap a box below to open it.</p>
+    <h1 class="heading">MY TABLE</h1>
+
+    <div class="hub-grid">
+      <label class="hub-card"><input type="radio" name="hub" id="hub-games"><svg class="icon"><use href="#i-play"/></svg><span>Play Games</span></label>
+      <label class="hub-card"><input type="radio" name="hub" id="hub-status" checked><svg class="icon"><use href="#i-clock"/></svg><span>Order Status</span></label>
+      <label class="hub-card"><input type="radio" name="hub" id="hub-waiter"><svg class="icon"><use href="#i-bell"/></svg><span>Call Waiter</span></label>
+      <label class="hub-card"><input type="radio" name="hub" id="hub-bill"><svg class="icon"><use href="#i-bill"/></svg><span>Pay Bill</span></label>
+    </div>
+
+    <!-- Games -->
+    <section class="panel card panel-games">
+      <h2 class="heading-sm">PLAY GAMES</h2>
+      <div class="pills">
+        <label class="pill"><input type="radio" name="game" id="g-ttt" checked>Tic-Tac-Toe</label>
+        <label class="pill"><input type="radio" name="game" id="g-fruit">Falling Fruits</label>
+        <label class="pill"><input type="radio" name="game" id="g-wheel">20% Spin Wheel</label>
+        <label class="pill"><input type="radio" name="game" id="g-memory">Food Memory Match</label>
+      </div>
+
+      <div class="game game-ttt" id="ticTacToe">
+        <p class="meta" data-status>Your turn. You are X.</p>
+        <div class="ttt-board">
+          <button type="button" data-cell="0" aria-label="Square 1"></button><button type="button" data-cell="1" aria-label="Square 2"></button><button type="button" data-cell="2" aria-label="Square 3"></button>
+          <button type="button" data-cell="3" aria-label="Square 4"></button><button type="button" data-cell="4" aria-label="Square 5"></button><button type="button" data-cell="5" aria-label="Square 6"></button>
+          <button type="button" data-cell="6" aria-label="Square 7"></button><button type="button" data-cell="7" aria-label="Square 8"></button><button type="button" data-cell="8" aria-label="Square 9"></button>
+        </div>
+        <button type="button" class="btn btn-line" data-restart>Play Again</button>
+      </div>
+
+      <div class="game game-fruit" id="fallingFruits">
+        <p class="meta">Move the basket to catch fruit. Score: <b data-score>0</b></p>
+        <canvas id="fruitCanvas" width="320" height="360" aria-label="Falling fruits game area"></canvas>
+        <div class="row">
+          <button type="button" class="btn btn-line" data-move="left">◀ Left</button>
+          <button type="button" class="btn btn-gold" data-start>Start</button>
+          <button type="button" class="btn btn-line" data-move="right">Right ▶</button>
+        </div>
+      </div>
+
+      <div class="game game-wheel" id="spinWheel">
+        <p class="meta">Spin once for a chance to get 20% off.</p>
+        <div class="wheel-wrap">
+          <i class="pointer"></i>
+          <div class="wheel" id="wheel"><span>20% OFF</span><span>Try Again</span><span>20% OFF</span><span>Try Again</span></div>
+        </div>
+        <button type="button" class="btn btn-gold" data-spin>Spin the Wheel</button>
+        <p class="meta" data-result role="status"></p>
+      </div>
+
+      <div class="game game-memory" id="memoryMatch">
+        <p class="meta">Find the matching food pairs.</p>
+        <div class="memory-grid">
+          <button type="button" data-food="🍛" aria-label="Card 1">?</button><button type="button" data-food="🍰" aria-label="Card 2">?</button><button type="button" data-food="🍕" aria-label="Card 3">?</button><button type="button" data-food="🥭" aria-label="Card 4">?</button>
+          <button type="button" data-food="🍕" aria-label="Card 5">?</button><button type="button" data-food="🍛" aria-label="Card 6">?</button><button type="button" data-food="🥭" aria-label="Card 7">?</button><button type="button" data-food="🍰" aria-label="Card 8">?</button>
+        </div>
+        <button type="button" class="btn btn-line" data-restart>Play Again</button>
+      </div>
+    </section>
+
+    <!-- Status -->
+    <section class="panel card panel-status">
+      <h2 class="heading-sm">ORDER STATUS</h2>
+      <ol class="timeline" id="timeline">
+        <li class="done"><b>Order Received</b><span>We have your order.</span></li>
+        <li class="active" aria-current="step"><b>Preparing</b><span>The chef is cooking now.</span></li>
+        <li><b>Ready</b><span>Plating your dishes.</span></li>
+        <li><b>Served</b><span>Enjoy your meal.</span></li>
+      </ol>
+      <p class="note"><b>Manager's note:</b> <span id="managerNoteOut">About 15 minutes more. Thank you for waiting.</span></p>
+      <label for="page-2" class="btn btn-line btn-block">Add More Food</label>
+    </section>
+
+    <!-- Waiter -->
+    <section class="panel card panel-waiter">
+      <h2 class="heading-sm">CALL WAITER</h2>
+      <p class="meta">One tap is enough. We will come to your table.</p>
+      <div class="bell" aria-hidden="true"><i></i><i></i><i></i><svg class="icon"><use href="#i-bell"/></svg></div>
+      <div class="choice-grid">
+        <button type="button" class="btn btn-burgundy" data-call="water">💧 Water</button>
+        <button type="button" class="btn btn-burgundy" data-call="cutlery">🍴 Cutlery</button>
+        <button type="button" class="btn btn-burgundy" data-call="tissue">🧻 Tissue</button>
+        <button type="button" class="btn btn-burgundy" data-call="help">🙋 Help</button>
+      </div>
+      <p class="meta" id="waiterMsg" role="status"></p>
+      <p class="meta">Support phone: <a href="tel:+911204000000" data-support-phone>+91 120 400 0000</a></p>
+    </section>
+
+    <!-- Bill -->
+    <section class="panel card panel-bill" id="billPanel">
+      <h2 class="heading-sm">PAY BILL</h2>
+      <div class="table-wrap">
+        <table class="bill">
+          <thead><tr><th>Item</th><th>Qty</th><th>Amount</th></tr></thead>
+          <tbody id="billItems">
+            <tr><td>Paneer Tikka (Half)</td><td>1</td><td>₹220</td></tr>
+            <tr><td>Butter Chicken (Half)</td><td>1</td><td>₹280</td></tr>
+          </tbody>
+          <tfoot>
+            <tr><td colspan="2">Subtotal</td><td id="billSub">₹500</td></tr>
+            <tr><td colspan="2">GST (5%)</td><td id="billTax">₹25</td></tr>
+            <tr class="total"><td colspan="2">Total</td><td id="billTotal">₹525</td></tr>
+          </tfoot>
+        </table>
+      </div>
+      <fieldset class="pay-options">
+        <legend class="field">How will you pay?</legend>
+        <label class="pay pay-upi"><input type="radio" name="pay" id="pay-upi" value="upi">UPI / QR</label>
+        <label class="pay pay-card"><input type="radio" name="pay" id="pay-card" value="card">Card Machine</label>
+        <label class="pay pay-cash"><input type="radio" name="pay" id="pay-cash" value="cash">Cash</label>
+      </fieldset>
+      <div class="qr-box"><div class="qr" id="qrCode">QR code appears here</div><p class="meta">Scan with any UPI app.</p></div>
+      <label for="page-4" class="btn btn-gold btn-block shimmer" id="billDone">Done</label>
+      <p class="meta center">Tapping Done rings the waiter bell.</p>
+    </section>
+  </section>
+
+  <!-- PAGE 4 : FEEDBACK -->
+  <section class="page page-4" aria-label="Feedback">
+    <div class="feedback">
+      <p class="helper">Tap the stars, then tap Submit.</p>
+      <h1 class="heading">YOUR FEEDBACK</h1>
+      <form class="card" id="feedbackForm">
+        <fieldset class="stars"><legend>Food</legend>
+          <input type="radio" name="food" id="food5" value="5"><label for="food5" title="5 stars"><svg class="icon"><use href="#i-star"/></svg><span class="sr">5 stars</span></label>
+          <input type="radio" name="food" id="food4" value="4"><label for="food4" title="4 stars"><svg class="icon"><use href="#i-star"/></svg><span class="sr">4 stars</span></label>
+          <input type="radio" name="food" id="food3" value="3"><label for="food3" title="3 stars"><svg class="icon"><use href="#i-star"/></svg><span class="sr">3 stars</span></label>
+          <input type="radio" name="food" id="food2" value="2"><label for="food2" title="2 stars"><svg class="icon"><use href="#i-star"/></svg><span class="sr">2 stars</span></label>
+          <input type="radio" name="food" id="food1" value="1"><label for="food1" title="1 star"><svg class="icon"><use href="#i-star"/></svg><span class="sr">1 star</span></label>
+        </fieldset>
+        <fieldset class="stars"><legend>Service</legend>
+          <input type="radio" name="service" id="svc5" value="5"><label for="svc5" title="5 stars"><svg class="icon"><use href="#i-star"/></svg><span class="sr">5 stars</span></label>
+          <input type="radio" name="service" id="svc4" value="4"><label for="svc4" title="4 stars"><svg class="icon"><use href="#i-star"/></svg><span class="sr">4 stars</span></label>
+          <input type="radio" name="service" id="svc3" value="3"><label for="svc3" title="3 stars"><svg class="icon"><use href="#i-star"/></svg><span class="sr">3 stars</span></label>
+          <input type="radio" name="service" id="svc2" value="2"><label for="svc2" title="2 stars"><svg class="icon"><use href="#i-star"/></svg><span class="sr">2 stars</span></label>
+          <input type="radio" name="service" id="svc1" value="1"><label for="svc1" title="1 star"><svg class="icon"><use href="#i-star"/></svg><span class="sr">1 star</span></label>
+        </fieldset>
+        <fieldset class="stars"><legend>Cleanliness</legend>
+          <input type="radio" name="clean" id="cln5" value="5"><label for="cln5" title="5 stars"><svg class="icon"><use href="#i-star"/></svg><span class="sr">5 stars</span></label>
+          <input type="radio" name="clean" id="cln4" value="4"><label for="cln4" title="4 stars"><svg class="icon"><use href="#i-star"/></svg><span class="sr">4 stars</span></label>
+          <input type="radio" name="clean" id="cln3" value="3"><label for="cln3" title="3 stars"><svg class="icon"><use href="#i-star"/></svg><span class="sr">3 stars</span></label>
+          <input type="radio" name="clean" id="cln2" value="2"><label for="cln2" title="2 stars"><svg class="icon"><use href="#i-star"/></svg><span class="sr">2 stars</span></label>
+          <input type="radio" name="clean" id="cln1" value="1"><label for="cln1" title="1 star"><svg class="icon"><use href="#i-star"/></svg><span class="sr">1 star</span></label>
+        </fieldset>
+        <label class="field" for="comment">Comment (optional)</label>
+        <textarea id="comment" rows="3" placeholder="Tell us what you liked"></textarea>
+        <label class="btn btn-gold btn-block shimmer"><input type="checkbox" id="sent" class="sr">Submit</label>
+      </form>
+    </div>
+    <div class="thanks card">
+      <h1 class="heading">THANK YOU</h1>
+      <p class="quote">“Good food fades from the plate, but never from the heart.”</p>
+      <p class="heading-sm">Come Back Soon</p>
+    </div>
+  </section>
+
+  <nav class="bottom-nav" aria-label="Pages">
+    <label><input type="radio" name="page" id="page-1" checked><svg class="icon"><use href="#i-seat"/></svg><span id="seatBadge" class="seat-badge"></span></label>
+    <label><input type="radio" name="page" id="page-2"><svg class="icon"><use href="#i-menu"/></svg><span>Menu</span></label>
+    <label><input type="radio" name="page" id="page-3"><svg class="icon"><use href="#i-hub"/></svg><span>My Table</span></label>
+    <label><input type="radio" name="page" id="page-4"><svg class="icon"><use href="#i-star"/></svg><span>Feedback</span></label>
+  </nav>
+</main>
+
+<!-- ================= MANAGER STUDIO ================= -->
+<main id="managerView">
+  <p class="helper">Changes here control what guests see.</p>
+  <h1 class="heading">MANAGER STUDIO</h1>
+
+  <div class="studio">
+    <form class="card" id="settingsForm">
+      <h2 class="heading-sm">Restaurant Settings</h2>
+      <label class="field" for="mName">Restaurant Name</label><input id="mName" value="The Saffron Court">
+      <label class="field" for="mPhone">Support Phone</label><input id="mPhone" type="tel" value="+91 120 400 0000">
+      <label class="field" for="mTables">Total Tables</label><input id="mTables" type="number" min="1" max="100" value="12">
+      <fieldset><legend class="field">Payment Modes</legend>
+        <label class="switch"><input type="checkbox" id="mode-upi" checked><span>UPI / QR</span></label>
+        <label class="switch"><input type="checkbox" id="mode-card" checked><span>Card Machine</span></label>
+        <label class="switch"><input type="checkbox" id="mode-cash" checked><span>Cash</span></label>
+      </fieldset>
+      <button type="submit" class="btn btn-gold btn-block">Save Settings</button>
+    </form>
+
+    <form class="card" id="specialForm">
+      <h2 class="heading-sm">Today's Special</h2>
+      <label class="switch"><input type="checkbox" id="specialOn" checked><span>Show to guests</span></label>
+      <label class="field" for="sName">Dish Name</label><input id="sName" value="Shahi Subz Dum Biryani">
+      <label class="field" for="sDesc">Description</label><textarea id="sDesc" rows="2">Saffron basmati slow-cooked with garden vegetables in a sealed pot.</textarea>
+      <div class="two">
+        <div><label class="field" for="sHalf">Half Price (₹)</label><input id="sHalf" type="number" min="0" value="240"></div>
+        <div><label class="field" for="sFull">Full Price (₹)</label><input id="sFull" type="number" min="0" value="420"></div>
+      </div>
+      <button type="submit" class="btn btn-gold btn-block">Save Special</button>
+    </form>
+
+    <form class="card wide" id="dishForm">
+      <h2 class="heading-sm">Add or Edit Dish</h2>
+      <input type="hidden" id="dishId">
+      <div class="form-grid">
+        <div><label class="field" for="dName">Dish Name</label><input id="dName" required></div>
+        <div><label class="field" for="dType">Food Type</label><select id="dType"><option value="veg">Veg</option><option value="nonveg">Non-Veg</option></select></div>
+        <div><label class="field" for="dHalfQty">Half Quantity</label><input id="dHalfQty" placeholder="4 pieces"></div>
+        <div><label class="field" for="dHalf">Half Price (₹)</label><input id="dHalf" type="number" min="0" required></div>
+        <div><label class="field" for="dFullQty">Full Quantity</label><input id="dFullQty" placeholder="8 pieces"></div>
+        <div><label class="field" for="dFull">Full Price (₹)</label><input id="dFull" type="number" min="0" required></div>
+        <div><label class="field" for="dTime">Prep Time (minutes)</label><input id="dTime" type="number" min="1"></div>
+        <div><label class="field" for="dAddons">Add-ons</label><input id="dAddons" placeholder="Extra Butter:40"></div>
+        <div class="span"><label class="field" for="dDesc">Description</label><textarea id="dDesc" rows="2"></textarea></div>
+        <div class="span"><label class="field" for="dIngredients">Ingredients</label><input id="dIngredients"></div>
+      </div>
+      <div class="pills">
+        <label class="pill"><input type="checkbox" name="tag" value="best">Bestseller</label>
+        <label class="pill"><input type="checkbox" name="tag" value="spicy">Spicy</label>
+      </div>
+      <label class="switch"><input type="checkbox" id="dStock" checked><span>In Stock</span></label>
+      <div class="row"><button type="submit" class="btn btn-gold">Save Dish</button><button type="reset" class="btn btn-line">Clear</button></div>
+    </form>
+
+    <section class="card wide">
+      <h2 class="heading-sm">Full Menu</h2>
+      <ul class="menu-admin" id="menuAdmin">
+        <li data-id="paneer"><b>Paneer Tikka</b><span>₹220 / ₹380</span><label class="switch"><input type="checkbox" checked><span>In Stock</span></label><button type="button" class="btn btn-line" data-edit>Edit</button><button type="button" class="btn btn-burgundy" data-delete>Delete</button></li>
+        <li data-id="butterchicken"><b>Butter Chicken</b><span>₹280 / ₹480</span><label class="switch"><input type="checkbox" checked><span>In Stock</span></label><button type="button" class="btn btn-line" data-edit>Edit</button><button type="button" class="btn btn-burgundy" data-delete>Delete</button></li>
+        <li data-id="chicken65"><b>Chicken 65</b><span>₹210 / ₹360</span><label class="switch"><input type="checkbox" checked><span>In Stock</span></label><button type="button" class="btn btn-line" data-edit>Edit</button><button type="button" class="btn btn-burgundy" data-delete>Delete</button></li>
+        <li data-id="dal"><b>Dal Makhani</b><span>₹180 / ₹310</span><label class="switch"><input type="checkbox" checked><span>In Stock</span></label><button type="button" class="btn btn-line" data-edit>Edit</button><button type="button" class="btn btn-burgundy" data-delete>Delete</button></li>
+        <li data-id="jamun"><b>Gulab Jamun</b><span>₹90 / ₹160</span><label class="switch"><input type="checkbox"><span>In Stock</span></label><button type="button" class="btn btn-line" data-edit>Edit</button><button type="button" class="btn btn-burgundy" data-delete>Delete</button></li>
+      </ul>
+    </section>
+
+    <section class="card wide">
+      <h2 class="heading-sm">Live Tables</h2>
+      <div class="live-grid" id="liveTables">
+        <article class="live free"><b>Table 1</b><span>Free</span></article>
+        <article class="live busy"><b>Table 2</b><span>Occupied</span><button type="button" class="btn btn-line" data-reset="2">Reset</button></article>
+        <article class="live calling"><b>Table 3</b><span>🔔 Call Waiter: Water</span><button type="button" class="btn btn-line" data-reset="3">Reset</button></article>
+        <article class="live billing"><b>Table 4</b><span>🧾 Bill Bell: UPI / QR</span><button type="button" class="btn btn-line" data-reset="4">Reset</button></article>
+        <article class="live free"><b>Table 5</b><span>Free</span></article>
+        <article class="live free"><b>Table 6</b><span>Free</span></article>
+        <article class="live free"><b>Table 7</b><span>Free</span></article>
+        <article class="live free"><b>Table 8</b><span>Free</span></article>
+        <article class="live free"><b>Table 9</b><span>Free</span></article>
+        <article class="live free"><b>Table 10</b><span>Free</span></article>
+        <article class="live free"><b>Table 11</b><span>Free</span></article>
+        <article class="live free"><b>Table 12</b><span>Free</span></article>
+      </div>
+    </section>
+
+    <form class="card" id="timelineForm">
+      <h2 class="heading-sm">Order Timeline</h2>
+      <label class="field" for="oTable">Table</label>
+      <select id="oTable"><option>Table 2</option><option>Table 3</option><option>Table 4</option></select>
+      <label class="field" for="oStage">Stage</label>
+      <select id="oStage"><option>Order Received</option><option selected>Preparing</option><option>Ready</option><option>Served</option></select>
+      <label class="field" for="oNote">Note to Guest</label>
+      <textarea id="oNote" rows="2" placeholder="Example: 10 more minutes"></textarea>
+      <button type="submit" class="btn btn-gold btn-block">Update Guest</button>
+    </form>
+
+    <section class="card" id="daySummary">
+      <h2 class="heading-sm">End of Day Summary</h2>
+      <p class="meta">Sample figures until app.js adds real data.</p>
+      <dl class="stats">
+        <div><dt>Total Sales</dt><dd data-stat="sales">₹18,450</dd></div>
+        <div><dt>Orders</dt><dd data-stat="orders">32</dd></div>
+        <div><dt>Food</dt><dd data-stat="food">4.6 ★</dd></div>
+        <div><dt>Service</dt><dd data-stat="service">4.4 ★</dd></div>
+        <div><dt>Cleanliness</dt><dd data-stat="clean">4.7 ★</dd></div>
+        <div><dt>Comments</dt><dd data-stat="comments">9</dd></div>
+      </dl>
+      <ul class="comments" id="commentList"><li>“Lovely biryani and quick service.” (Table 6)</li></ul>
+      <button type="button" class="btn btn-line btn-block" id="exportDay">Download Report</button>
+    </section>
+  </div>
+</main>
+</body>
+</html>
