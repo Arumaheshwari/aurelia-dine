@@ -1,7 +1,7 @@
 /* Aurelia Dine: games.js
- * Builds the four games inside the Play Games panel (.panel-games).
- * Spins and won codes are saved per table visit in aureliaDineState.games.
- * Codes reach the bill through window.AureliaDine.applyPromo (app.js).
+- Builds the four games inside the Play Games panel (.panel-games).
+- Spins and won codes are saved per table visit in aureliaDineState.games.
+- Codes reach the bill through window.AureliaDine.applyPromo (app.js).
  */
 (() => {
   'use strict';
@@ -18,7 +18,8 @@
     ROYAL15: '15% off your order',
     MEMORY15: '15% off your order',
     ROYAL20: '20% off your order',
-    DRINKFREE: 'Free Mint Cooler'
+    DRINKFREE: 'Free Mint Cooler',
+    DESSERTFREE: 'Free Dessert'
   };
 
   const CSS = `
@@ -78,7 +79,7 @@
   };
 
   let root;
-  let visit = { sid: 'guest', promo: '', gift: false };
+  let visit = { sid: 'guest', promo: '', gift: false, dessert: false };
   let record = { spins: 0, codes: [] };
   const games = {};
 
@@ -95,11 +96,53 @@
     try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch { /* kept in memory */ }
   }
 
-  function apply(code, manual) {
-    if (!window.AureliaDine) return;
-    window.AureliaDine.applyPromo(code, { manual });
+  function syncStateForCode(code) {
+    const rawState = readJSON('localStorage', STATE_KEY) || {};
+    rawState.tables = rawState.tables || {};
+    const sid = readJSON('sessionStorage', SESSION_KEY)?.sid || visit.sid;
+    const tableKey =
+      window.AureliaDine?.session?.table ||
+      Object.keys(rawState.tables).find((k) => rawState.tables[k]?.sid === sid) ||
+      Object.keys(rawState.tables)[0];
+
+    if (tableKey && rawState.tables[tableKey]) {
+      if (code === 'DRINKFREE') rawState.tables[tableKey].freeDrink = 'DRINKFREE';
+      else if (code === 'DESSERTFREE') rawState.tables[tableKey].freeDessert = 'DESSERTFREE';
+      else rawState.tables[tableKey].promo = code;
+      try { localStorage.setItem(STATE_KEY, JSON.stringify(rawState)); } catch { /* ignore */ }
+    }
+  }
+
+  function apply(code, manual = true) {
+    const norm = String(code || '').toUpperCase();
+    if (!norm) return;
+
+    const wins = readJSON('localStorage', 'aureliaWheelWins') || [];
+    if (!wins.includes(norm)) {
+      wins.push(norm);
+      try { localStorage.setItem('aureliaWheelWins', JSON.stringify(wins)); } catch { /* ignore */ }
+    }
+
+    if (norm === 'DRINKFREE') {
+      visit.gift = true;
+      localStorage.setItem('aureliaFreeDrink', 'DRINKFREE');
+    } else if (norm === 'DESSERTFREE') {
+      visit.dessert = true;
+      localStorage.setItem('aureliaFreeDessert', 'DESSERTFREE');
+    } else {
+      visit.promo = norm;
+      localStorage.setItem('aureliaAppliedPromo', norm);
+    }
+
+    syncStateForCode(norm);
+
+    if (window.AureliaDine?.applyPromo) {
+      window.AureliaDine.applyPromo(norm, { manual });
+    }
     const input = document.getElementById('promo');
-    if (input && code !== 'DRINKFREE') input.value = code;
+    if (input && norm !== 'DRINKFREE' && norm !== 'DESSERTFREE') input.value = norm;
+
+    if (typeof window.renderBill === 'function') window.renderBill();
   }
 
   function award(code) {
@@ -113,10 +156,23 @@
     const box = root.querySelector('.ag-reward');
     box.hidden = !record.codes.length;
     box.innerHTML = '<b>🎁 Your Rewards</b>' + record.codes.map((code) => {
-      const used = code === 'DRINKFREE' ? visit.gift : visit.promo === code;
-      return `<div class="ag-reward-row"><span><b>${code}</b><small>${REWARDS[code]}</small></span>
+      const used =
+        code === 'DRINKFREE' ? Boolean(visit.gift) :
+        code === 'DESSERTFREE' ? Boolean(visit.dessert) :
+        visit.promo === code;
+      return `<div class="ag-reward-row"><span><b>${code}</b><small>${REWARDS[code] || ''}</small></span>
         <button type="button" class="btn ${used ? 'btn-line' : 'btn-gold'}" data-ag-apply="${code}" ${used ? 'disabled' : ''}>${used ? '✓ Applied' : 'Apply to My Bill'}</button></div>`;
-    }).join('') + (record.codes.length > 1 ? '<p class="meta">One discount works at a time. The free cooler works with any discount.</p>' : '');
+    }).join('') + (record.codes.length > 1 ? '<p class="meta">One discount works at a time. Free items work with any discount.</p>' : '');
+
+    if (!box.dataset.bound) {
+      box.dataset.bound = '1';
+      box.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-ag-apply]');
+        if (!btn || btn.disabled) return;
+        apply(btn.dataset.agApply, true);
+        renderRewards();
+      });
+    }
   }
 
   let audio;
@@ -165,7 +221,6 @@
       return winner(trial);
     });
 
-    /* Smart wins or blocks when it can, but can still be trapped with two threats. */
     function chefMove() {
       if (level === 'easy') return pick(free());
       const urgent = completes('O') ?? completes('X');
@@ -322,7 +377,7 @@
       frame = requestAnimationFrame(step);
       const dt = Math.min((now - last) / 1000 || 0, 0.05);
       last = now;
-      if (!visible()) return; /* paused while the guest is on another screen */
+      if (!visible()) return;
       time -= dt;
       spawnIn -= dt;
       if (spawnIn <= 0) { spawn(); spawnIn = 0.55; }
@@ -535,7 +590,7 @@
         if (crossed !== passed) {
           passed = crossed;
           pointer.classList.remove('tick');
-          void pointer.offsetWidth; /* restart the tick animation */
+          void pointer.offsetWidth;
           pointer.classList.add('tick');
           beep(1200, 0.03, 0.04);
         }
@@ -652,7 +707,12 @@
   function onVisit(detail) {
     if (!detail) return;
     const changed = (detail.sid || 'guest') !== visit.sid;
-    visit = { sid: detail.sid || 'guest', promo: detail.promo || '', gift: Boolean(detail.gift) };
+    visit = {
+      sid: detail.sid || 'guest',
+      promo: detail.promo || '',
+      gift: Boolean(detail.gift),
+      dessert: Boolean(detail.dessert)
+    };
     loadRecord();
     if (changed) Object.values(games).forEach((g) => g.reset());
     renderRewards();
@@ -677,7 +737,6 @@
     root.addEventListener('click', (event) => {
       const button = event.target.closest('button');
       if (button?.dataset.agTab) show(button.dataset.agTab);
-      else if (button?.dataset.agApply) apply(button.dataset.agApply, true);
     });
   }
 

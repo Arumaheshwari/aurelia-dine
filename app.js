@@ -1,10 +1,11 @@
 /* Aurelia Dine: app.js
- * Shared restaurant data lives in localStorage. Each browser tab keeps its own
- * table, cart and page in sessionStorage.
+- Shared restaurant data lives in localStorage. Each browser tab keeps its own
+- table, cart and page in sessionStorage.
  *
- * games.js hands a won code to the bill with either of these:
- *   window.AureliaDine.applyPromo('MEMORY15');
- *   window.dispatchEvent(new CustomEvent('aurelia:promo', { detail: { code: 'MEMORY15' } }));
+- games.js hands a won code to the bill with either of these:
+-   window.AureliaDine.applyReward('MEMORY15');
+-   window.AureliaDine.applyPromo('MEMORY15');
+-   window.dispatchEvent(new CustomEvent('aurelia:promo', { detail: { code: 'MEMORY15' } }));
  */
 (() => {
   'use strict';
@@ -19,11 +20,15 @@
   const MODES = { upi: 'UPI / QR Code', card: 'Card Machine', cash: 'Cash' };
   const PROMOS = {
     AURELIA10: { percent: 10 },
+    FEAST10: { percent: 10 },
     ROYAL15: { percent: 15 },
+    MEMORY15: { percent: 15 },
     ROYAL20: { percent: 20 },
     DRINKFREE: { freeDrink: true },
     DESSERTFREE: { freeDessert: true }
   };
+
+  const emptyRewards = () => ({ promo: '', freeDrink: false, freeDessert: false });
 
   /* ---------- Seed data ---------- */
   const dish = (id, name, category, description, ingredients, prep, flags, halfPrice, fullPrice, addOns, inStock = true) => ({
@@ -87,7 +92,6 @@
   };
 
   const saveSession = () => write('sessionStorage', SESSION_KEY, session);
-  /* Always re-read before changing, so another tab's work is not overwritten. */
   const update = (change) => {
     state = loadState();
     change(state);
@@ -107,13 +111,50 @@
   const clock = (time) => new Date(time).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
   const isToday = (time) => new Date(time).toDateString() === new Date().toDateString();
   const minutes = (text) => parseInt(text, 10) || 0;
-  const emptyTable = () => ({ sid: uid(), occupied: false, call: null, bill: null, promo: '' });
-  const tableData = (n, s = state) => s.tables[n] || { sid: '', occupied: false, call: null, bill: null, promo: '' };
-  const ensureTable = (s, n) => (s.tables[n] ||= emptyTable());
+
+  const emptyTable = () => ({
+    sid: uid(), occupied: false, call: null, bill: null,
+    promo: '', rewards: emptyRewards()
+  });
+
+  const tableData = (n, s = state) => {
+    const t = s.tables[n];
+    if (!t) return { sid: '', occupied: false, call: null, bill: null, promo: '', rewards: emptyRewards() };
+    return {
+      ...t,
+      rewards: { ...emptyRewards(), promo: t.promo || '', ...(t.rewards || {}) }
+    };
+  };
+
+  const ensureTable = (s, n) => {
+    const t = (s.tables[n] ||= emptyTable());
+    t.rewards = { ...emptyRewards(), promo: t.promo || '', ...(t.rewards || {}) };
+    return t;
+  };
+
   const tableOrders = (n, s = state) => {
     const { sid } = tableData(n, s);
     return s.orders.filter((o) => o.table === n && o.sid === sid && !o.closed);
   };
+
+  function clearPromoStorage() {
+    try {
+      localStorage.removeItem('aureliaAppliedPromo');
+      localStorage.removeItem('aureliaFreeDrink');
+      localStorage.removeItem('aureliaFreeDessert');
+    } catch { /* ignore */ }
+  }
+
+  function sendWhatsappBill() {
+    const phone = ($('#waBillPhone')?.value || '').replace(/[^\d]/g, '');
+    if (!phone) return toast('Enter a WhatsApp number first.');
+    const n = session.table;
+    const lines = billLines();
+    const code = currentPromo();
+    const t = totals(lines, code);
+    const text = encodeURIComponent(`${state.restaurantName} (${n ? tableName(n) : 'Guest'}) — Total: ${money(t.total)}${code ? ` (${code})` : ''}`);
+    window.open(`https://wa.me/${phone}?text=${text}`, '_blank', 'noopener');
+  }
 
   let toastTimer;
   function toast(message) {
@@ -125,7 +166,6 @@
     toastTimer = setTimeout(() => { box.hidden = true; }, 3500);
   }
 
-  /* Replace markup only when it changed, and keep keyboard focus and typing. */
   const painted = new WeakMap();
   function paint(el, html) {
     if (!el) return;
@@ -160,8 +200,9 @@
   }
 
   function totals(lines, code) {
+    const norm = String(code || '').trim().toUpperCase();
     const subtotal = lines.reduce((sum, l) => sum + l.unit * l.qty, 0);
-    const promo = PROMOS[code];
+    const promo = PROMOS[norm];
     let discount = 0;
     if (promo?.percent) discount = subtotal * promo.percent / 100;
     if (promo?.freeDessert) {
@@ -174,29 +215,69 @@
   }
 
   const billLines = () => (session.table ? tableOrders(session.table).flatMap((o) => o.items) : []);
-  const currentPromo = () => (session.table && tableData(session.table).sid === session.sid && tableData(session.table).promo) || session.promo;
 
-  function applyPromo(raw, fromGame = false) {
-    const code = String(raw || '').trim().toUpperCase();
+  const currentPromo = () => {
+    const n = session.table;
+    const tData = n ? tableData(n) : null;
+    const hasTableSession = Boolean(n && tData && tData.sid === session.sid);
+    const raw = hasTableSession ? (tData.rewards.promo || tData.promo || '') : (session.promo || '');
+    const norm = String(raw).trim().toUpperCase();
+    return PROMOS[norm] ? norm : '';
+  };
+
+  function applyReward(rawCode, fromGame = false) {
+    const code = String(rawCode || '').trim().toUpperCase();
     const message = $('#promoMsg');
     if (!PROMOS[code]) {
       if (message) message.textContent = code ? `"${code}" is not a valid code. Please check the spelling.` : 'Please type a code first.';
       return false;
     }
+
     const lines = [...billLines(), ...cartLines()];
     const old = currentPromo();
-    if (fromGame && old && totals(lines, old).discount > totals(lines, code).discount) {
+    if (fromGame && old && PROMOS[old]?.percent && PROMOS[code]?.percent && totals(lines, old).discount > totals(lines, code).discount) {
       toast(`You won ${code}. We kept ${old} because it saves you more.`);
       return true;
     }
-    session.promo = code;
-    saveSession();
+
     const n = session.table;
-    if (n && tableData(n).sid === session.sid) update((s) => { s.tables[n].promo = code; });
-    else render();
-    toast(PROMOS[code].freeDessert ? `${code} added. One dessert will be free.` : `${code} added. You save ${PROMOS[code].percent}%.`);
+    const hasTableSession = Boolean(n && tableData(n).sid === session.sid);
+
+    if (!hasTableSession) {
+      if (PROMOS[code].percent || PROMOS[code].freeDessert) {
+        session.promo = code;
+        saveSession();
+      }
+      render();
+      toast(`Saved ${code}. Tap your table to attach it to your bill.`);
+      return true;
+    }
+
+    update((s) => {
+      const t = ensureTable(s, n);
+      if (PROMOS[code].freeDrink) t.rewards.freeDrink = true;
+      else if (PROMOS[code].freeDessert) {
+        t.rewards.freeDessert = true;
+        t.rewards.promo = code;
+        t.promo = code;
+      } else {
+        t.rewards.promo = code;
+        t.promo = code;
+      }
+    });
+
+    if (PROMOS[code].percent || PROMOS[code].freeDessert) {
+      session.promo = code;
+      saveSession();
+    }
+
+    if (PROMOS[code].freeDrink) toast('DRINKFREE added. Free Mint Cooler on your bill.');
+    else if (PROMOS[code].freeDessert) toast('DESSERTFREE added. One dessert will be free.');
+    else toast(`${code} added. You save ${PROMOS[code].percent}%.`);
     return true;
   }
+
+  const applyPromo = (raw, fromGame = false) => applyReward(raw, fromGame);
 
   /* ---------- Navigation ---------- */
   function go(page) {
@@ -213,13 +294,15 @@
       render();
       return;
     }
-    if (session.table !== n) Object.assign(session, { cart: {}, addons: {}, promo: '', note: '' });
+    if (session.table !== n) {
+      Object.assign(session, { cart: {}, addons: {}, promo: '', note: '' });
+      clearPromoStorage();
+    }
     update((s) => { ensureTable(s, n); });
     Object.assign(session, { table: n, sid: state.tables[n].sid, thanked: false });
     go(2);
   }
 
-  /* If the manager freed this table, send the guest back to choose again. */
   function checkSession() {
     if (!session.table) return;
     const gone = session.table > state.totalTables || tableData(session.table).sid !== session.sid;
@@ -338,14 +421,37 @@
     const n = session.table;
     const orders = n ? tableOrders(n) : [];
     const lines = billLines();
+    const tData = n ? tableData(n) : null;
+    const rewards = tData && tData.sid === session.sid ? tData.rewards : emptyRewards();
     const code = currentPromo();
     const notes = orders.map((o) => o.note).filter(Boolean);
-    if ($('#billMeta')) $('#billMeta').textContent = n ? `${tableName(n)} · ${new Date().toLocaleDateString('en-IN')}` : '';
-    paint($('#billItems'), lines.length
-      ? lines.map((l) => `<tr><td>${lineLabel(l)}</td><td>${l.qty}</td><td>${money(l.unit * l.qty)}</td></tr>`).join('')
-      : '<tr><td colspan="3">Nothing ordered yet.</td></tr>');
+
+    const freeRows = [
+      rewards.freeDrink
+        ? '<tr><td>Free Mint Cooler <span class="muted">(DRINKFREE)</span></td><td>1</td><td>₹0</td></tr>'
+        : '',
+      rewards.freeDessert
+        ? '<tr><td>Free Dessert <span class="muted">(DESSERTFREE)</span></td><td>1</td><td>₹0</td></tr>'
+        : ''
+    ].filter(Boolean);
+
+    if ($('#billMeta')) {
+      $('#billMeta').textContent = n ? `${tableName(n)} · ${new Date().toLocaleDateString('en-IN')}` : '';
+    }
+
+    const itemRows = lines.length
+      ? lines.map((l) => `<tr><td>${lineLabel(l)}</td><td>${l.qty}</td><td>${money(l.unit * l.qty)}</td></tr>`)
+      : (freeRows.length ? [] : ['<tr><td colspan="3">Nothing ordered yet.</td></tr>']);
+
+    paint($('#billItems'), [...itemRows, ...freeRows].join(''));
     paint($('#billFoot'), totalRows(totals(lines, code), code));
-    if ($('#billNote')) $('#billNote').textContent = notes.length ? `Your note: ${notes.join('; ')}` : '';
+
+    if ($('#billNote')) {
+      const promoNote = code ? `Promo applied: ${code}` : '';
+      const orderNote = notes.length ? `Your note: ${notes.join('; ')}` : '';
+      $('#billNote').textContent = [promoNote, orderNote].filter(Boolean).join(' · ');
+    }
+
     for (const mode of Object.keys(MODES)) {
       const input = $(`#pay-${mode}`);
       if (!input) continue;
@@ -408,6 +514,7 @@
       if (sType && document.activeElement !== sType) sType.value = s.veg ? 'veg' : 'nonveg';
     }
   }
+
   function renderManager() {
     fillForms();
 
@@ -489,7 +596,6 @@
       $('#headerBadge').textContent = session.table ? tableName(session.table) : '';
       $('#headerBadge').hidden = !session.table || session.view !== 'guest';
     }
-    /* The stylesheet uses this to show the bottom bar. */
     document.body.classList.toggle('seated', Boolean(session.table));
   }
 
@@ -522,7 +628,15 @@
     const note = session.note.trim();
     update((s) => {
       const t = ensureTable(s, n);
-      Object.assign(t, { occupied: true, bill: null, promo: code });
+      const r = t.rewards;
+      t.occupied = true;
+      t.bill = null;
+      t.promo = code;
+      t.rewards = {
+        promo: code,
+        freeDrink: Boolean(r.freeDrink || code === 'DRINKFREE'),
+        freeDessert: Boolean(r.freeDessert || code === 'DESSERTFREE')
+      };
       s.orders.push({
         id: uid(), table: n, sid: t.sid, items, note, ...totals(items, code),
         status: 0, kitchenNote: '', time: Date.now(), closed: false,
@@ -572,7 +686,7 @@
     const mode = $('input[name="pay"]:checked')?.value;
     if (!mode || !state.paymentModes[mode]) { toast('Please choose how you will pay.'); return; }
     chime();
-    update((s) => { s.tables[n].bill = { mode, alert: true }; });
+    update((s) => { ensureTable(s, n).bill = { mode, alert: true }; });
     go(4);
     toast(`Bill bell rung for ${tableName(n)}. A waiter is coming.`);
   }
@@ -590,6 +704,7 @@
   function newSession() {
     session = freshSession('guest');
     saveSession();
+    clearPromoStorage();
     $('#feedbackForm')?.reset();
     $$('input[name="pay"]').forEach((el) => { el.checked = false; });
     if ($('#waiterMsg')) $('#waiterMsg').textContent = '';
@@ -681,7 +796,7 @@
     const orders = tableOrders(n);
     const t = tableData(n);
     const lines = orders.flatMap((o) => o.items);
-    const bill = totals(lines, t.promo);
+    const bill = totals(lines, t.rewards.promo || t.promo);
     const paid = Boolean(t.bill && orders.length);
     const question = paid
       ? `Has ${money(bill.total)} been received by ${MODES[t.bill.mode]} from ${tableName(n)}?\n\nOK records the sale and frees the table.`
@@ -724,7 +839,7 @@
     else if (d.line && d.step) changeQty(d.line, Number(d.step));
     else if (d.go) go(Number(d.go));
     else if (d.call) callWaiter(d.call);
-    else if (el.id === 'applyPromo') { if ($('#promo') && applyPromo($('#promo').value)) $('#promo').value = ''; }
+    else if (el.id === 'applyPromo') { if ($('#promo') && applyPromo($('#promo').value, false)) $('#promo').value = ''; }
     else if (el.id === 'placeOrder') placeOrder();
     else if (el.id === 'printBill') window.print();
     else if (el.id === 'billDone') ringBill();
@@ -820,7 +935,7 @@
     </div>
   </div>`;
 
- document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', () => {
     state = loadState();
     session = { ...freshSession(), ...read('sessionStorage', SESSION_KEY) };
     if (!read('localStorage', PIN_KEY)) write('localStorage', PIN_KEY, '1234');
@@ -919,17 +1034,24 @@
       }
     });
 
-    /* Changes made in another tab of this browser. */
     window.addEventListener('storage', (e) => {
       if (e.key !== STATE_KEY && e.key !== PIN_KEY && e.key !== null) return;
       state = loadState();
       render();
     });
 
-    const onPromo = (e) => applyPromo(e.detail?.code ?? e.detail, true);
+    const onPromo = (e) => applyReward(e.detail?.code ?? e.detail, true);
     window.addEventListener('aurelia:promo', onPromo);
     document.addEventListener('aurelia:promo', onPromo);
-    window.AureliaDine = { applyPromo: (code) => applyPromo(code, true) };
+
+    window.renderBill = renderBill;
+    window.AureliaDine = {
+      applyPromo: (code) => applyReward(code, true),
+      applyReward,
+      renderBill,
+      get session() { return session; }
+    };
+
     const thankCard = $$('.page-4 .card, .page-4 section, .page-4 div')
       .find((el) => /thank\s*you/i.test(el.textContent) && /come\s*back\s*soon/i.test(el.textContent));
 

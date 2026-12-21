@@ -176,9 +176,11 @@
       <textarea id="note" rows="2" maxlength="140" placeholder="Example: less spicy, no onion"></textarea>
     </div>
 
+    <div class="card" id="cartSummary"></div>
+
     <div class="order-bar">
-      <p><span class="badge" id="cartCount">2</span> items <b id="cartTotal">₹500</b></p>
-      <label for="page-3" class="btn btn-gold shimmer" id="placeOrder">Order</label>
+      <p><span class="badge" id="cartCount">0</span> items <b id="cartTotal">₹0</b></p>
+      <button type="button" class="btn btn-gold shimmer" id="placeOrder">Order</button>
     </div>
   </section>
 
@@ -275,20 +277,15 @@
     <!-- Bill -->
     <section class="panel card panel-bill" id="billPanel">
       <h2 class="heading-sm">PAY BILL</h2>
+      <p class="meta" id="billMeta"></p>
       <div class="table-wrap">
         <table class="bill">
           <thead><tr><th>Item</th><th>Qty</th><th>Amount</th></tr></thead>
-          <tbody id="billItems">
-            <tr><td>Paneer Tikka (Half)</td><td>1</td><td>₹220</td></tr>
-            <tr><td>Butter Chicken (Half)</td><td>1</td><td>₹280</td></tr>
-          </tbody>
-          <tfoot>
-            <tr><td colspan="2">Subtotal</td><td id="billSub">₹500</td></tr>
-            <tr><td colspan="2">GST (5%)</td><td id="billTax">₹25</td></tr>
-            <tr class="total"><td colspan="2">Total</td><td id="billTotal">₹525</td></tr>
-          </tfoot>
+          <tbody id="billItems"></tbody>
+          <tfoot id="billFoot"></tfoot>
         </table>
       </div>
+      <p class="meta" id="billNote" role="status"></p>
       <fieldset class="pay-options">
         <legend class="field">How will you pay?</legend>
         <label class="pay pay-upi"><input type="radio" name="pay" id="pay-upi" value="upi">UPI / QR</label>
@@ -296,7 +293,7 @@
         <label class="pay pay-cash"><input type="radio" name="pay" id="pay-cash" value="cash">Cash</label>
       </fieldset>
       <div class="qr-box"><div class="qr" id="qrCode">QR code appears here</div><p class="meta">Scan with any UPI app.</p></div>
-      <label for="page-4" class="btn btn-gold btn-block shimmer" id="billDone">Done</label>
+      <button type="button" class="btn btn-gold btn-block shimmer" id="billDone">Done</button>
       <p class="meta center">Tapping Done rings the waiter bell.</p>
     </section>
   </section>
@@ -458,5 +455,7 @@
     </section>
   </div>
 </main>
+
+<div id="toast" class="toast" role="status" hidden></div>
 </body>
 </html>
