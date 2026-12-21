@@ -493,12 +493,22 @@
 
     function land(slice) {
       spinning = false;
-      if (slice.free) message.textContent = 'Spin Again! This one is free.';
-      else if (slice.code) {
+      if (slice.free) {
+        message.textContent = 'Spin Again! This one is free.';
+      } else if (slice.code) {
+        const won = JSON.parse(localStorage.getItem('aureliaWheelWins') || '[]');
+        if (!won.includes(slice.code)) {
+          won.push(slice.code);
+          localStorage.setItem('aureliaWheelWins', JSON.stringify(won));
+        }
         message.textContent = `Congratulations! ${REWARDS[slice.code]}. Code ${slice.code}.`;
         celebrate();
         award(slice.code);
-      } else message.textContent = record.spins < MAX_SPINS ? 'No prize this time. Try once more!' : 'No prize this time. Enjoy your meal!';
+      } else {
+        message.textContent = record.spins < MAX_SPINS
+          ? 'No prize this time. Try once more!'
+          : 'No prize this time. Enjoy your meal!';
+      }
       refresh();
     }
 
