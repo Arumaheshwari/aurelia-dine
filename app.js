@@ -19,10 +19,9 @@
   const MODES = { upi: 'UPI / QR Code', card: 'Card Machine', cash: 'Cash' };
   const PROMOS = {
     AURELIA10: { percent: 10 },
-    FEAST10: { percent: 10 },
     ROYAL15: { percent: 15 },
-    MEMORY15: { percent: 15 },
     ROYAL20: { percent: 20 },
+    DRINKFREE: { freeDrink: true },
     DESSERTFREE: { freeDessert: true }
   };
 

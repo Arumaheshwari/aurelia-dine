@@ -193,7 +193,7 @@
       if (!line) { score.draw += 1; message.textContent = "It's a draw. Play again!"; }
       else if (board[line[0]] === 'X') {
         score.you += 1;
-        message.textContent = 'You win! Code AURELIA10 is yours.';
+        message.textContent = '"Victory! You win! Great game!"';
         beep(880, 0.4);
         award('AURELIA10');
       } else { score.chef += 1; message.textContent = 'The Chef wins this round. Try again!'; }
@@ -346,7 +346,7 @@
       cancelAnimationFrame(frame);
       startButton.textContent = 'Play Again';
       if (score >= FRUIT_TARGET) {
-        message.textContent = `Wonderful! ${score} points. Code FEAST10 is yours.`;
+        message.textContent = `Wonderful! ${score} points. `;
         beep(880, 0.4);
         award('FEAST10');
       } else message.textContent = `${lives > 0 ? "Time's up!" : 'Out of lives!'} You scored ${score}. You need ${FRUIT_TARGET} to win.`;
@@ -404,7 +404,7 @@
       { label: '20% OFF', sub: 'ROYAL20', code: 'ROYAL20' },
       { label: 'Try Again', sub: '' },
       { label: '10% OFF', sub: 'AURELIA10', code: 'AURELIA10' },
-      { label: 'Free Mint Cooler', sub: 'DRINKFREE', code: 'DRINKFREE' },
+      { label: 'Free Drink', sub: 'DRINKFREE', code: 'DRINKFREE' },
       { label: '15% OFF', sub: 'ROYAL15', code: 'ROYAL15' },
       { label: 'Spin Again', sub: '', free: true },
       { label: '20% OFF', sub: 'ROYAL20', code: 'ROYAL20' },
@@ -597,7 +597,7 @@
       if (found < PAIRS.length) return;
       clearInterval(clock);
       const code = moves <= MEMORY_TARGET ? 'MEMORY15' : 'AURELIA10';
-      message.textContent = `All pairs found in ${moves} moves! Code ${code} is yours.`;
+      message.textContent = `All pairs found in ${moves} moves!`;
       award(code);
     }
 
