@@ -2,6 +2,7 @@
 
 A luxury dine-in restaurant web application built with **HTML, CSS, and vanilla JavaScript**. Guests can choose a table, customize Half/Full plates with add-ons, apply promo codes, play mini-games while waiting, track order status, call a waiter, view itemized bills with 5% GST, and leave star-rated feedback. Staff get a password-protected **Manager Studio** to manage restaurant settings, live tables, Today's Special, order timelines, and the menu.
 
+
 ## Features
 
 ### Guest View
